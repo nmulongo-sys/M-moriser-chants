@@ -50,7 +50,7 @@ select{font:inherit;border:1px solid #bbb;border-radius:10px;padding:8px;min-hei
 <h2 id="ovt">Quelle est ta voix ?</h2>
 <p>Les noms des notes restent les mêmes : seule la hauteur change.</p>
 <button data-v="grave"><b>Très grave</b><br><small>Partition descendue dans le grave (do2 à do4) · basson</small></button>
-<button data-v="moyenne"><b>Moyenne</b><br><small>Partition de départ, telle qu'écrite · clarinette</small></button>
+<button data-v="moyenne"><b>Moyenne</b><br><small>Version grave montée d'une octave · clarinette</small></button>
 <button data-v="aigue"><b>Aiguë</b><br><small>Version grave montée de deux octaves · flûte</small></button>
 </div></div>
 <main>
@@ -67,7 +67,7 @@ const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
 let cur=st.cur||'pg', slow=st.slow!==false;
 const tabs=document.getElementById('tabs'),list=document.getElementById('list');
 DATA.forEach(s=>{const b=document.createElement('button');b.textContent=s.titre;b.setAttribute('role','tab');b.onclick=()=>{cur=s.id;st.cur=cur;save();render()};b.dataset.id=s.id;tabs.appendChild(b)});
-const VOIX={grave:{nom:'Voix grave · basson',ins:'basson',f:n=>n.m},moyenne:{nom:'Voix moyenne · clarinette',ins:'clarinette',f:n=>n.raw},aigue:{nom:'Voix aiguë · flûte',ins:'flute',f:n=>n.m+24}};
+const VOIX={grave:{nom:'Voix grave · basson',ins:'basson',f:n=>n.m},moyenne:{nom:'Voix moyenne · clarinette',ins:'clarinette',f:n=>n.m+12},aigue:{nom:'Voix aiguë · flûte',ins:'flute',f:n=>n.m+24}};
 let voix=st.voix;const ov=document.getElementById('ov'),vb=document.getElementById('voix');
 function setV(){vb.textContent=voix?VOIX[voix].nom:'Choisir ma voix';renderMp3()}
 function openV(){ov.hidden=false;ov.querySelector('button').focus()}
