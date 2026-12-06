@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mémoriser mes chants : Peer Gynt et Lara</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#666;--acc:#0b6e4f;--acc2:#d9f0e6;--bad:#b3261e;--chip:#eceae4;--line:#ddd}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{position:sticky;top:0;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:1.15rem;margin:0 0 8px}
+.tabs,.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;border:1px solid #bbb;background:#fff;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;color:var(--ink)}
+button:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.bar{margin-top:8px;font-size:.92rem}.bar .sp{flex:1}
+main{padding:12px 14px 60px;max-width:820px;margin:0 auto}
+.help{font-size:.9rem;color:var(--mute);margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card.ok{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.top h2{font-size:1.05rem;margin:0}.top small{color:var(--mute)}
+.badge{font-size:.8rem;padding:2px 8px;border-radius:99px;background:var(--chip)}
+.card.ok .badge{background:var(--acc);color:#fff}
+.hint{font-size:.9rem;color:var(--acc);margin:6px 0 0;min-height:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{min-width:44px;padding:6px 8px;border-radius:8px;background:var(--chip);text-align:center;font-weight:600;font-size:1.02rem;border:2px solid transparent}
+.chip.h{color:transparent;text-shadow:none;background:repeating-linear-gradient(45deg,#e4e1da,#e4e1da 6px,#ebe9e3 6px,#ebe9e3 12px)}
+.chip.h::after{content:"?";color:#999}.chip.h{position:relative}.chip.h::after{position:absolute;left:0;right:0}
+.chip.play{border-color:#f0a000}
+.grp{display:inline-flex;flex-wrap:wrap;gap:4px;padding:16px 8px 6px;border-left:2px solid #c9c5bb;position:relative}.grp::before{content:attr(data-bar);position:absolute;top:0;left:6px;font-size:.7rem;color:var(--mute)}.chips{gap:6px 4px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts .yes{border-color:var(--acc);color:var(--acc)}.acts .no{border-color:var(--bad);color:var(--bad)}
+select{font:inherit;border:1px solid #bbb;border-radius:10px;padding:8px;min-height:40px;background:#fff}
+@media(max-width:600px){header{position:static}}
+.prog{font-size:.9rem;color:var(--mute)}
+</style></head><body>
+<header>
+<h1>Mémoriser mes chants</h1>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="bar">
+<button id="tempo" aria-pressed="false">Tempo lent</button>
+<label for="metro">Métronome :</label><select id="metro"><option value="0">Coupé</option><option value="3">1 par mesure (blanche pointée)</option><option value="1.5">2 par mesure (noire pointée)</option></select>
+<button id="metroOnly">♩ Métronome seul</button>
+<button id="hideall">Tout cacher</button>
+<button id="playall">▶ Tout le chant</button>
+<span class="sp"></span><span class="prog" id="prog"></span>
+</div>
+</header>
+<main>
+<p class="help">Pour chaque phrase : récite les noms des notes de tête, puis vérifie avec « Note suivante » ou « Tout voir ». Pendant « Écouter », la case de la note jouée s'allume sans montrer son nom. Une phrase est <b>acquise</b> après <b>2 réussites de suite</b>. Ensuite, enchaîne avec « Tout le chant ». Le son est un basson, dans ta voix (do2 à do4). Avec le <b>métronome</b>, une mesure de décompte précède le chant : tape dans la main sur chaque clic (le clic aigu marque le début de la mesure). « Métronome seul » te laisse réciter sans la mélodie.</p>
+<div id="list"></div>
+<p class="help"><b>Enregistrements complets (basson)</b> : Peer Gynt <a href="mp3/peer_gynt_lent.mp3">lent</a> · <a href="mp3/peer_gynt_normal.mp3">normal</a> — Lara <a href="mp3/lara_lent.mp3">lent</a> · <a href="mp3/lara_normal.mp3">normal</a></p>
+<p class="help"><button id="reset">Remettre la progression à zéro</button></p>
+</main>
+<script>
+const DATA=[{"id": "pg", "titre": "Peer Gynt — Au matin", "tempo": [46, 63], "phr": [{"t": "Phrase 1", "bars": "mesures 1-4", "hint": "Le motif de base, départ sol", "notes": [{"n": "sol", "m": 55, "d": 0.5, "bar": 1}, {"n": "mi", "m": 52, "d": 0.5, "bar": 1}, {"n": "ré", "m": 50, "d": 0.5, "bar": 1}, {"n": "do", "m": 48, "d": 0.5, "bar": 1}, {"n": "ré", "m": 50, "d": 0.5, "bar": 1}, {"n": "mi", "m": 52, "d": 0.5, "bar": 1}, {"n": "sol", "m": 55, "d": 0.5, "bar": 2}, {"n": "mi", "m": 52, "d": 0.5, "bar": 2}, {"n": "ré", "m": 50, "d": 0.5, "bar": 2}, {"n": "do", "m": 48, "d": 0.5, "bar": 2}, {"n": "ré", "m": 50, "d": 0.25, "bar": 2}, {"n": "mi", "m": 52, "d": 0.25, "bar": 2}, {"n": "ré", "m": 50, "d": 0.25, "bar": 2}, {"n": "mi", "m": 52, "d": 0.25, "bar": 2}, {"n": "sol", "m": 55, "d": 0.5, "bar": 3}, {"n": "mi", "m": 52, "d": 0.5, "bar": 3}, {"n": "sol", "m": 55, "d": 0.5, "bar": 3}, {"n": "la", "m": 57, "d": 0.5, "bar": 3}, {"n": "mi", "m": 52, "d": 0.5, "bar": 3}, {"n": "la", "m": 57, "d": 0.5, "bar": 3}, {"n": "sol", "m": 55, "d": 0.5, "bar": 4}, {"n": "mi", "m": 52, "d": 0.5, "bar": 4}, {"n": "ré", "m": 50, "d": 0.5, "bar": 4}, {"n": "do", "m": 48, "d": 1.0, "bar": 4}]}, {"t": "Phrase 2", "bars": "mesures 5-8", "hint": "Même motif sur sol, mais finit sur si", "notes": [{"n": "sol", "m": 55, "d": 0.5, "bar": 5}, {"n": "mi", "m": 52, "d": 0.5, "bar": 5}, {"n": "ré", "m": 50, "d": 0.5, "bar": 5}, {"n": "do", "m": 48, "d": 0.5, "bar": 5}, {"n": "ré", "m": 50, "d": 0.5, "bar": 5}, {"n": "mi", "m": 52, "d": 0.5, "bar": 5}, {"n": "sol", "m": 55, "d": 0.5, "bar": 6}, {"n": "mi", "m": 52, "d": 0.5, "bar": 6}, {"n": "ré", "m": 50, "d": 0.5, "bar": 6}, {"n": "do", "m": 48, "d": 0.5, "bar": 6}, {"n": "ré", "m": 50, "d": 0.25, "bar": 6}, {"n": "mi", "m": 52, "d": 0.25, "bar": 6}, {"n": "ré", "m": 50, "d": 0.25, "bar": 6}, {"n": "mi", "m": 52, "d": 0.25, "bar": 6}, {"n": "sol", "m": 55, "d": 0.5, "bar": 7}, {"n": "mi", "m": 52, "d": 0.5, "bar": 7}, {"n": "sol", "m": 55, "d": 0.5, "bar": 7}, {"n": "la", "m": 57, "d": 0.5, "bar": 7}, {"n": "mi", "m": 52, "d": 0.5, "bar": 7}, {"n": "la", "m": 57, "d": 0.5, "bar": 7}, {"n": "si", "m": 47, "d": 0.5, "bar": 8}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 8}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 8}, {"n": "mi", "m": 40, "d": 1.0, "bar": 8}]}, {"t": "Phrase 3", "bars": "mesures 9-12", "hint": "Le motif part de si (sol# fa#)", "notes": [{"n": "si", "m": 47, "d": 0.5, "bar": 9}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 9}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 9}, {"n": "mi", "m": 40, "d": 0.5, "bar": 9}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 9}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 9}, {"n": "si", "m": 47, "d": 0.5, "bar": 10}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 10}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 10}, {"n": "mi", "m": 40, "d": 0.5, "bar": 10}, {"n": "fa#", "m": 42, "d": 0.25, "bar": 10}, {"n": "sol#", "m": 44, "d": 0.25, "bar": 10}, {"n": "fa#", "m": 42, "d": 0.25, "bar": 10}, {"n": "sol#", "m": 44, "d": 0.25, "bar": 10}, {"n": "si", "m": 47, "d": 0.5, "bar": 11}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 11}, {"n": "si", "m": 47, "d": 0.5, "bar": 11}, {"n": "do", "m": 48, "d": 0.5, "bar": 11}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 11}, {"n": "do", "m": 48, "d": 0.5, "bar": 11}, {"n": "si", "m": 47, "d": 0.5, "bar": 12}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 12}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 12}, {"n": "mi", "m": 40, "d": 1.0, "bar": 12}]}, {"t": "Phrase 4", "bars": "mesures 13-16", "hint": "Départ si, la mesure 15 change", "notes": [{"n": "si", "m": 47, "d": 0.5, "bar": 13}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 13}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 13}, {"n": "mi", "m": 40, "d": 0.5, "bar": 13}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 13}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 13}, {"n": "si", "m": 47, "d": 0.5, "bar": 14}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 14}, {"n": "fa#", "m": 42, "d": 0.5, "bar": 14}, {"n": "mi", "m": 40, "d": 0.5, "bar": 14}, {"n": "fa#", "m": 42, "d": 0.25, "bar": 14}, {"n": "sol#", "m": 44, "d": 0.25, "bar": 14}, {"n": "fa#", "m": 42, "d": 0.25, "bar": 14}, {"n": "sol#", "m": 44, "d": 0.25, "bar": 14}, {"n": "si", "m": 47, "d": 0.5, "bar": 15}, {"n": "sol#", "m": 44, "d": 0.5, "bar": 15}, {"n": "si", "m": 47, "d": 0.5, "bar": 15}, {"n": "do", "m": 48, "d": 0.5, "bar": 15}, {"n": "la", "m": 45, "d": 0.5, "bar": 15}, {"n": "do", "m": 48, "d": 0.5, "bar": 15}, {"n": "ré", "m": 50, "d": 0.5, "bar": 16}, {"n": "si", "m": 47, "d": 0.5, "bar": 16}, {"n": "la", "m": 45, "d": 0.5, "bar": 16}, {"n": "sol", "m": 43, "d": 1.0, "bar": 16}]}, {"t": "Phrase 5", "bars": "mesures 17-20", "hint": "Départ ré", "notes": [{"n": "ré", "m": 50, "d": 0.5, "bar": 17}, {"n": "si", "m": 47, "d": 0.5, "bar": 17}, {"n": "la", "m": 45, "d": 0.5, "bar": 17}, {"n": "sol", "m": 43, "d": 0.5, "bar": 17}, {"n": "la", "m": 45, "d": 0.25, "bar": 17}, {"n": "si", "m": 47, "d": 0.25, "bar": 17}, {"n": "la", "m": 45, "d": 0.25, "bar": 17}, {"n": "si", "m": 47, "d": 0.25, "bar": 17}, {"n": "ré", "m": 50, "d": 0.5, "bar": 18}, {"n": "si", "m": 47, "d": 0.5, "bar": 18}, {"n": "la", "m": 45, "d": 0.5, "bar": 18}, {"n": "sol", "m": 43, "d": 0.5, "bar": 18}, {"n": "la", "m": 45, "d": 0.25, "bar": 18}, {"n": "si", "m": 47, "d": 0.25, "bar": 18}, {"n": "la", "m": 45, "d": 0.25, "bar": 18}, {"n": "si", "m": 47, "d": 0.25, "bar": 18}, {"n": "ré", "m": 50, "d": 0.5, "bar": 19}, {"n": "si", "m": 47, "d": 0.5, "bar": 19}, {"n": "sol", "m": 43, "d": 0.5, "bar": 19}, {"n": "ré", "m": 50, "d": 0.5, "bar": 19}, {"n": "si", "m": 47, "d": 0.5, "bar": 19}, {"n": "sol", "m": 43, "d": 0.5, "bar": 19}, {"n": "ré", "m": 50, "d": 0.5, "bar": 20}, {"n": "si", "m": 47, "d": 0.5, "bar": 20}, {"n": "sol", "m": 43, "d": 0.5, "bar": 20}, {"n": "ré", "m": 50, "d": 0.5, "bar": 20}, {"n": "si", "m": 47, "d": 0.5, "bar": 20}, {"n": "sol", "m": 43, "d": 0.5, "bar": 20}]}, {"t": "Phrase 6", "bars": "mesures 21-24", "hint": "Départ sol, finit la fa mi ré", "notes": [{"n": "sol", "m": 55, "d": 0.5, "bar": 21}, {"n": "mi", "m": 52, "d": 0.5, "bar": 21}, {"n": "ré", "m": 50, "d": 0.5, "bar": 21}, {"n": "do", "m": 48, "d": 0.5, "bar": 21}, {"n": "ré", "m": 50, "d": 0.5, "bar": 21}, {"n": "mi", "m": 52, "d": 0.5, "bar": 21}, {"n": "sol", "m": 55, "d": 0.5, "bar": 22}, {"n": "mi", "m": 52, "d": 0.5, "bar": 22}, {"n": "ré", "m": 50, "d": 0.5, "bar": 22}, {"n": "do", "m": 48, "d": 0.5, "bar": 22}, {"n": "ré", "m": 50, "d": 0.25, "bar": 22}, {"n": "mi", "m": 52, "d": 0.25, "bar": 22}, {"n": "ré", "m": 50, "d": 0.25, "bar": 22}, {"n": "mi", "m": 52, "d": 0.25, "bar": 22}, {"n": "sol", "m": 55, "d": 0.5, "bar": 23}, {"n": "mi", "m": 52, "d": 0.5, "bar": 23}, {"n": "sol", "m": 55, "d": 0.5, "bar": 23}, {"n": "la", "m": 57, "d": 0.5, "bar": 23}, {"n": "mi", "m": 52, "d": 0.5, "bar": 23}, {"n": "la", "m": 57, "d": 0.5, "bar": 23}, {"n": "la", "m": 57, "d": 0.5, "bar": 24}, {"n": "fa", "m": 53, "d": 0.5, "bar": 24}, {"n": "mi", "m": 52, "d": 0.5, "bar": 24}, {"n": "ré", "m": 50, "d": 0.5, "bar": 24}]}, {"t": "Phrase 7", "bars": "mesures 25-26", "hint": "Départ la", "notes": [{"n": "la", "m": 57, "d": 0.5, "bar": 25}, {"n": "fa", "m": 53, "d": 0.5, "bar": 25}, {"n": "mi", "m": 52, "d": 0.5, "bar": 25}, {"n": "ré", "m": 50, "d": 0.5, "bar": 25}, {"n": "mi", "m": 52, "d": 0.5, "bar": 25}, {"n": "fa", "m": 53, "d": 0.5, "bar": 25}, {"n": "la", "m": 57, "d": 0.5, "bar": 26}, {"n": "fa", "m": 53, "d": 0.5, "bar": 26}, {"n": "mi", "m": 52, "d": 0.5, "bar": 26}, {"n": "ré", "m": 50, "d": 0.5, "bar": 26}, {"n": "mi", "m": 52, "d": 0.25, "bar": 26}, {"n": "fa", "m": 53, "d": 0.25, "bar": 26}, {"n": "mi", "m": 52, "d": 0.25, "bar": 26}, {"n": "fa", "m": 53, "d": 0.25, "bar": 26}]}, {"t": "L'escalier", "bars": "mesures 27-31", "hint": "la, si, do, ré… jusqu’au mi tenu", "notes": [{"n": "la", "m": 45, "d": 0.5, "bar": 27}, {"n": "fa", "m": 41, "d": 0.5, "bar": 27}, {"n": "la", "m": 45, "d": 0.5, "bar": 27}, {"n": "si", "m": 47, "d": 0.5, "bar": 27}, {"n": "fa", "m": 41, "d": 0.5, "bar": 27}, {"n": "si", "m": 47, "d": 0.5, "bar": 27}, {"n": "si", "m": 47, "d": 0.5, "bar": 28}, {"n": "sol", "m": 43, "d": 0.5, "bar": 28}, {"n": "si", "m": 47, "d": 0.5, "bar": 28}, {"n": "do", "m": 48, "d": 0.5, "bar": 28}, {"n": "sol", "m": 43, "d": 0.5, "bar": 28}, {"n": "do", "m": 48, "d": 0.5, "bar": 28}, {"n": "do", "m": 48, "d": 0.5, "bar": 29}, {"n": "la", "m": 45, "d": 0.5, "bar": 29}, {"n": "do", "m": 48, "d": 0.5, "bar": 29}, {"n": "ré", "m": 50, "d": 0.5, "bar": 29}, {"n": "la", "m": 45, "d": 0.5, "bar": 29}, {"n": "ré", "m": 50, "d": 0.5, "bar": 29}, {"n": "mi", "m": 52, "d": 4.0, "bar": 30}]}, {"t": "Final", "bars": "mesures 33-40", "hint": "Retour sol, puis sol la, sol la… do", "notes": [{"n": "sol", "m": 55, "d": 0.5, "bar": 33}, {"n": "mi", "m": 52, "d": 0.5, "bar": 33}, {"n": "ré", "m": 50, "d": 0.5, "bar": 33}, {"n": "do", "m": 48, "d": 0.5, "bar": 33}, {"n": "ré", "m": 50, "d": 0.5, "bar": 33}, {"n": "mi", "m": 52, "d": 0.5, "bar": 33}, {"n": "sol", "m": 55, "d": 0.5, "bar": 34}, {"n": "mi", "m": 52, "d": 0.5, "bar": 34}, {"n": "ré", "m": 50, "d": 0.5, "bar": 34}, {"n": "do", "m": 48, "d": 0.5, "bar": 34}, {"n": "ré", "m": 50, "d": 0.25, "bar": 34}, {"n": "mi", "m": 52, "d": 0.25, "bar": 34}, {"n": "ré", "m": 50, "d": 0.25, "bar": 34}, {"n": "mi", "m": 52, "d": 0.25, "bar": 34}, {"n": "sol", "m": 55, "d": 1.5, "bar": 35}, {"n": "la", "m": 57, "d": 1.5, "bar": 35}, {"n": "sol", "m": 55, "d": 1.5, "bar": 36}, {"n": "la", "m": 57, "d": 1.5, "bar": 36}, {"n": "sol", "m": 55, "d": 3.0, "bar": 37}, {"n": "la", "m": 57, "d": 3.0, "bar": 38}, {"n": "do", "m": 48, "d": 4.0, "bar": 39}]}]}, {"id": "la", "titre": "Chanson de Lara", "tempo": [48, 66], "phr": [{"t": "A1", "bars": "mesures 1-2", "hint": "Note longue : ré", "notes": [{"n": "ré", "m": 38, "d": 1.5, "bar": 1}, {"n": "fa", "m": 41, "d": 1.0, "bar": 1}, {"n": "do#", "m": 49, "d": 0.5, "bar": 1}, {"n": "ré", "m": 50, "d": 3.0, "bar": 2}]}, {"t": "A2", "bars": "mesures 3-4", "hint": "Note longue : mib", "notes": [{"n": "la", "m": 45, "d": 0.5, "bar": 3}, {"n": "do", "m": 48, "d": 0.5, "bar": 3}, {"n": "sib", "m": 46, "d": 0.5, "bar": 3}, {"n": "fa", "m": 41, "d": 1.0, "bar": 3}, {"n": "mi♮", "m": 40, "d": 0.5, "bar": 3}, {"n": "mib", "m": 39, "d": 3.0, "bar": 4}]}, {"t": "A3", "bars": "mesures 5-6", "hint": "Note longue : la", "notes": [{"n": "mib", "m": 39, "d": 1.5, "bar": 5}, {"n": "fa", "m": 41, "d": 1.0, "bar": 5}, {"n": "sol", "m": 43, "d": 0.5, "bar": 5}, {"n": "la", "m": 45, "d": 3.0, "bar": 6}]}, {"t": "A4", "bars": "mesures 7-8", "hint": "Note longue : ré (puis reprise)", "notes": [{"n": "sol", "m": 43, "d": 0.5, "bar": 7}, {"n": "fa", "m": 41, "d": 0.5, "bar": 7}, {"n": "mi♮", "m": 40, "d": 0.5, "bar": 7}, {"n": "fa", "m": 41, "d": 1.0, "bar": 7}, {"n": "mib", "m": 51, "d": 0.5, "bar": 7}, {"n": "ré", "m": 50, "d": 3.0, "bar": 8}]}, {"t": "B1", "bars": "mesures 9-12", "hint": "Clé de fa, finit sur fa", "notes": [{"n": "sol", "m": 43, "d": 1.5, "bar": 9}, {"n": "sib", "m": 46, "d": 3.0, "bar": 9}, {"n": "do", "m": 48, "d": 0.5, "bar": 10}, {"n": "sib", "m": 46, "d": 0.5, "bar": 10}, {"n": "la", "m": 45, "d": 0.5, "bar": 10}, {"n": "sib", "m": 46, "d": 1.0, "bar": 11}, {"n": "sol", "m": 43, "d": 0.5, "bar": 11}, {"n": "sol", "m": 43, "d": 1.5, "bar": 11}, {"n": "fa", "m": 41, "d": 3.0, "bar": 12}]}, {"t": "B2", "bars": "mesures 13-16", "hint": "Un ton plus bas, finit sur mib", "notes": [{"n": "fa", "m": 41, "d": 1.5, "bar": 13}, {"n": "lab", "m": 44, "d": 2.5, "bar": 13}, {"n": "la♮", "m": 45, "d": 0.5, "bar": 14}, {"n": "sib", "m": 46, "d": 0.5, "bar": 14}, {"n": "la", "m": 45, "d": 0.5, "bar": 14}, {"n": "sib", "m": 46, "d": 0.5, "bar": 14}, {"n": "do", "m": 48, "d": 1.5, "bar": 15}, {"n": "réb", "m": 49, "d": 1.5, "bar": 15}, {"n": "mib", "m": 51, "d": 3.0, "bar": 16}]}, {"t": "A'1", "bars": "mesures 17-18", "hint": "Comme A1", "notes": [{"n": "ré", "m": 38, "d": 1.5, "bar": 17}, {"n": "fa", "m": 41, "d": 1.0, "bar": 17}, {"n": "do#", "m": 49, "d": 0.5, "bar": 17}, {"n": "ré", "m": 50, "d": 3.0, "bar": 18}]}, {"t": "A'2", "bars": "mesures 19-20", "hint": "Comme A2", "notes": [{"n": "la", "m": 45, "d": 0.5, "bar": 19}, {"n": "do", "m": 48, "d": 0.5, "bar": 19}, {"n": "sib", "m": 46, "d": 0.5, "bar": 19}, {"n": "fa", "m": 41, "d": 1.0, "bar": 19}, {"n": "mi♮", "m": 40, "d": 0.5, "bar": 19}, {"n": "mib", "m": 39, "d": 3.0, "bar": 20}]}, {"t": "A'3", "bars": "mesures 21-22", "hint": "Comme A3", "notes": [{"n": "mib", "m": 39, "d": 1.5, "bar": 21}, {"n": "fa", "m": 41, "d": 1.0, "bar": 21}, {"n": "sol", "m": 43, "d": 0.5, "bar": 21}, {"n": "la", "m": 45, "d": 3.0, "bar": 22}]}, {"t": "Fin", "bars": "mesures 23-25", "hint": "La fin qui change, finit sur sib", "notes": [{"n": "sol", "m": 43, "d": 0.5, "bar": 23}, {"n": "fa", "m": 41, "d": 0.5, "bar": 23}, {"n": "mi♮", "m": 40, "d": 0.5, "bar": 23}, {"n": "mib", "m": 39, "d": 3.0, "bar": 23}, {"n": "do", "m": 48, "d": 1.5, "bar": 24}, {"n": "sib", "m": 46, "d": 3.0, "bar": 25}]}]}];
+const KEY='memo-chants-v1';
+let st=JSON.parse(localStorage.getItem(KEY)||'{}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
+let cur=st.cur||'pg', slow=st.slow!==false;
+const tabs=document.getElementById('tabs'),list=document.getElementById('list');
+DATA.forEach(s=>{const b=document.createElement('button');b.textContent=s.titre;b.setAttribute('role','tab');b.onclick=()=>{cur=s.id;st.cur=cur;save();render()};b.dataset.id=s.id;tabs.appendChild(b)});
+const tb=document.getElementById('tempo');
+function setT(){tb.textContent=slow?'Tempo lent':'Tempo normal';tb.setAttribute('aria-pressed',String(!slow))}
+tb.onclick=()=>{slow=!slow;st.slow=slow;save();setT()};setT();
+const ms=document.getElementById('metro');ms.value=st.metro??'3';ms.onchange=()=>{st.metro=ms.value;save()};
+const mo=document.getElementById('metroOnly');
+mo.onclick=()=>{if(ctx){stop();return}startCtx();const s=song(),q=qs(s),pul=+ms.value||3,t0=ctx.currentTime+.2;mo.textContent='■ Arrêter';
+ for(let i=0;i<400;i++)click(t0+i*pul*q,(i*pul)%3===0)};
+function song(){return DATA.find(s=>s.id===cur)}
+function sc(k){return (st.sc||(st.sc={}))[k]||0}
+let shown={};
+function render(){
+ [...tabs.children].forEach(b=>b.setAttribute('aria-selected',String(b.dataset.id===cur)));
+ const s=song();list.innerHTML='';
+ s.phr.forEach((p,i)=>{
+  const k=s.id+i, notes=p.notes.filter(n=>!n.r);
+  if(shown[k]==null)shown[k]=0;
+  const c=document.createElement('section');c.className='card'+(sc(k)>=2?' ok':'');
+  c.innerHTML=`<div class="top"><h2>${p.t}</h2><small>${p.bars}</small><span class="badge">${sc(k)>=2?'Acquise ✓':'Réussites : '+sc(k)+'/2'}</span></div><p class="hint" aria-live="polite"></p><div class="chips"></div><div class="acts"></div>`;
+  const ch=c.querySelector('.chips');let lastBar=null,grp;
+  notes.forEach((n,j)=>{if(n.bar!==lastBar){grp=document.createElement('span');grp.className='grp';grp.dataset.bar='m. '+n.bar;ch.appendChild(grp);lastBar=n.bar}const d=document.createElement('span');d.className='chip'+(j>=shown[k]?' h':'');d.textContent=n.n;d.setAttribute('aria-label',j<shown[k]?n.n:'note cachée');grp.appendChild(d)});
+  const hint=c.querySelector('.hint'),acts=c.querySelector('.acts');
+  const btn=(t,f,cl)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(cl)b.className=cl;acts.appendChild(b);return b};
+  btn('Indice',()=>{hint.textContent=p.hint+' · 1re note : '+notes[0].n});
+  btn('Note suivante',()=>{shown[k]=Math.min(notes.length,shown[k]+1);upd()});
+  btn('Tout voir',()=>{shown[k]=notes.length;upd()});
+  btn('Cacher',()=>{shown[k]=0;hint.textContent='';upd()});
+  btn('▶ Écouter',()=>play([p],[ch]));
+  btn('✓ Je l\'ai su',()=>{st.sc[k]=sc(k)+1;save();shown[k]=0;render()},'yes');
+  btn('✗ Raté',()=>{st.sc[k]=0;save();render()},'no');
+  function upd(){[...ch.querySelectorAll('.chip')].forEach((d,j)=>{const h=j>=shown[k];d.classList.toggle('h',h);d.setAttribute('aria-label',h?'note cachée':notes[j].n)})}
+  list.appendChild(c);
+ });
+ const n=s.phr.filter((p,i)=>sc(s.id+i)>=2).length;
+ document.getElementById('prog').textContent=`Acquises : ${n}/${s.phr.length}`;
+}
+document.getElementById('hideall').onclick=()=>{shown={};render()};
+document.getElementById('reset').onclick=()=>{if(confirm('Remettre toute la progression à zéro ?')){st.sc={};save();shown={};render()}};
+document.getElementById('playall').onclick=()=>{const s=song();play(s.phr,[...list.querySelectorAll('.chips')])};
+// --- audio : son de basson simple ---
+let ctx,stopAt=0,timers=[];
+function startCtx(){stop();ctx=new (window.AudioContext||window.webkitAudioContext)()}
+function qs(s){const bpm=slow?s.tempo[0]:s.tempo[1];return 60/(bpm*1.5)}
+function click(t,acc){const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=acc?1760:1100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(acc?.35:.2,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.08)}
+function stop(){document.getElementById('metroOnly').textContent='♩ Métronome seul';timers.forEach(clearTimeout);timers=[];document.querySelectorAll('.chip.play').forEach(e=>e.classList.remove('play'));if(ctx){ctx.close();ctx=null}}
+function tone(t,f,d){
+ const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter(),bp=ctx.createBiquadFilter();
+ o1.type='sawtooth';o2.type='square';o1.frequency.value=f;o2.frequency.value=f*1.002;
+ const v=ctx.createOscillator(),vg=ctx.createGain();v.frequency.value=5;vg.gain.value=f*0.004;v.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);
+ lp.type='lowpass';lp.frequency.value=900;lp.Q.value=1;bp.type='peaking';bp.frequency.value=500;bp.gain.value=6;
+ const m=ctx.createGain();m.gain.value=.5;o1.connect(m);o2.connect(m);m.connect(lp);lp.connect(bp);bp.connect(g);g.connect(ctx.destination);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.04);g.gain.setValueAtTime(.24,t+Math.max(.05,d-.08));g.gain.linearRampToValueAtTime(0,t+d);
+ [o1,o2,v].forEach(o=>{o.start(t);o.stop(t+d+.05)});
+}
+function play(phrs,chipsEls){
+ startCtx();
+ const s=song(),q=qs(s),pul=+document.getElementById('metro').value;
+ let t=ctx.currentTime+.3;
+ if(pul){for(let b=0;b<3;b+=pul)click(t+b*q,b===0);t+=3*q}
+ const t0=ctx.currentTime+.3,ts=t;
+ phrs.forEach((p,pi)=>{let j=0;const el=chipsEls[pi];
+  p.notes.forEach(n=>{const d=n.d*q;
+   if(!n.r){const f=440*Math.pow(2,(n.m-69)/12);tone(t,f,d*.95);const idx=j,at=(t-t0+.3)*1000;
+    timers.push(setTimeout(()=>{el.querySelectorAll('.chip.play').forEach(e=>e.classList.remove('play'));const c=el.querySelectorAll('.chip')[idx];if(c){c.classList.add('play');if(phrs.length>1)c.scrollIntoView({block:'center',behavior:'smooth'})}},at));j++}
+   t+=d});
+  timers.push(setTimeout(()=>el.querySelectorAll('.chip.play').forEach(e=>e.classList.remove('play')),(t-t0+.3)*1000));
+ });
+ if(pul){for(let b=0;ts+b*q<t-0.01;b+=pul)click(ts+b*q,b%3===0)}
+}
+render();
+</script></body></html>
